@@ -143,18 +143,28 @@ def _excitation(channels, description):
     lines_on = _lines_on(description)
     if len(lines_on) != len(channels):
         lines_on = [[] for _ in channels]
-    wavelengths = []
-    for channel, lines in zip(channels, lines_on):
-        # A single line switched on is the most direct record. Next best is the
-        # wavelength the nd2 library works out from the filter set. Last come
-        # all the lines that were on, as a white-light source shows several.
-        if len(lines) == 1:
-            wavelengths.append(int(lines[0]))
-        elif channel.channel.excitationLambdaNm is not None:
-            wavelengths.append(channel.channel.excitationLambdaNm)
-        else:
-            wavelengths.append("/".join(lines) or "N/A")
-    return wavelengths
+    return [_channel_excitation(channel, lines) for channel, lines in zip(channels, lines_on)]
+
+
+def _channel_excitation(channel, lines):
+    """Return one channel's excitation wavelength from nd2 and the lines switched on in it."""
+    library_value = channel.channel.excitationLambdaNm
+    if library_value is not None:
+        library_value = round(library_value, 1)
+    # On a laser scanning confocal, nd2 reads the scan head's laser. A camera
+    # light source can still be switched on in the settings text, as on an A1
+    # with an LED engine fitted, so its lines do not describe the channel. A
+    # transmitted light channel there has no laser, and so no value.
+    if "laserScanConfocal" in (channel.microscope.modalityFlags or []):
+        return "N/A" if library_value is None else library_value
+    # Otherwise a single line switched on is the most direct record. Next best
+    # is the wavelength nd2 works out from the filter set. Last come all the
+    # lines that were on, as a white-light source shows several.
+    if len(lines) == 1:
+        return int(lines[0])
+    if library_value is not None:
+        return library_value
+    return "/".join(lines) or "N/A"
 
 
 def _lines_on(description):

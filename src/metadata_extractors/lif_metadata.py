@@ -35,7 +35,8 @@ def extract_lif_metadata(lif_path):
 
     Returns:
         list[dict]: one metadata dict per image, in the order of the LAS X
-        project tree. Each image's name includes the folders it is in. Every
+        project tree. A FLIM result is left out, but the images made from it
+        are included. Each image's name includes the folders it is in. Every
         dict has the same keys. A value the image does not record is "N/A",
         or ["N/A"] for the per-channel lists.
 
@@ -44,7 +45,10 @@ def extract_lif_metadata(lif_path):
         Exception: if liffile cannot read the file.
     """
     with LifFile(lif_path) as lif:
-        per_image = [_image_metadata(image.xml_element, image.path, image.timestamps) for image in lif.images]
+        # A FLIM result holds photon arrival data with no Image settings block.
+        # Its intensity and lifetime images are listed separately and are read.
+        per_image = [_image_metadata(image.xml_element, image.path, image.timestamps) for image in lif.images
+                     if image.xml_element.find("./Data/Image") is not None]
     if not per_image:
         raise ValueError("No images found in LIF file.")
     return per_image

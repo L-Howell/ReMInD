@@ -69,7 +69,7 @@ def format_readme(header, fields, filename_key=(), metadata=None):
         for key, value in metadata.items():
             if isinstance(value, list):
                 value = ", ".join(str(item) for item in value)
-            lines.append(f"{key}: {value}")
+            lines.append(f"{key}: {value}".rstrip())
 
     return "\n".join(lines)
 
@@ -93,7 +93,8 @@ def parse_readme(text):
                 field with that name. Fields with an empty value are left out.
             filename_key (list[tuple[str, str]]): (keyword, group) rows.
             metadata (dict): the extracted image metadata. All values are
-                strings. A list comes back as the text it was written as.
+                strings. A list comes back as the text it was written as,
+                and an empty list as "".
     """
     lines = text.splitlines()
     fields = {}
@@ -124,6 +125,8 @@ def parse_readme(text):
                 if ": " in row:
                     key, value = row.split(": ", 1)
                     metadata[key] = value
+                elif row.endswith(":"):
+                    metadata[row[:-1]] = ""  # An empty list, as in a file with no channels.
             break
 
         if line.endswith(":") and idx + 1 < len(lines) and lines[idx + 1].strip() == "---":

@@ -8,7 +8,6 @@ that holds several images.
 """
 
 import xml.etree.ElementTree as ET
-from collections import Counter
 
 # Image files record only "oil", never which oil, so the form gets plain "Oil"
 # and the user picks Oil-23 or Oil-37 if they know.
@@ -33,6 +32,7 @@ _IMMERSION_TERMS = {
 # device names in OIR and LIF files. Values are the form's terms.
 _IMAGING_MODE_TERMS = {
     "WIDEFIELD":                       "Widefield",
+    "BRIGHTFIELD":                     "Widefield",
     "CAMERA":                          "Widefield",
     "LASERSCANNINGCONFOCALMICROSCOPY": "Confocal",
     "LASERSCANNINGMICROSCOPY":         "Confocal",
@@ -40,6 +40,8 @@ _IMAGING_MODE_TERMS = {
     "CONFOCAL":                        "Confocal",
     "SLITSCANCONFOCAL":                "Confocal",
     "SPINNINGDISKCONFOCAL":            "Spinning Disc Confocal",
+    "SWEPTFIELDCONFOCAL":              "Confocal",
+    "SPIM":                            "Lightsheet",
     "MULTIPHOTONMICROSCOPY":           "2Photon",
     "TOTALINTERNALREFLECTION":         "TIRF",
     "TIRF":                            "TIRF",

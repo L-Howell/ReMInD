@@ -1,10 +1,11 @@
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from metadata_extractors.nd2_metadata import _acquisition_date, _lines_on
+from metadata_extractors.nd2_metadata import _acquisition_date, _channel_excitation, _lines_on
 
 # Acquisition settings text as NIS-Elements writes it for two channels.
 DESCRIPTION = """Metadata:
@@ -32,6 +33,17 @@ class Nd2Test(unittest.TestCase):
         # The nd2 library reports no excitation wavelength for laser systems.
         # This text is the only place the file records which line was used.
         self.assertEqual(_lines_on(DESCRIPTION), [["488"], ["561"]])
+
+    def test_laser_scanning_channel_ignores_camera_light_source(self):
+        # An A1 with an LED engine fitted records the LED's 395 nm line as on
+        # in every channel. The scan head's laser is the channel's excitation.
+        def channel(flags, wavelength):
+            return SimpleNamespace(channel=SimpleNamespace(excitationLambdaNm=wavelength),
+                                   microscope=SimpleNamespace(modalityFlags=flags))
+        self.assertEqual(_channel_excitation(channel(["fluorescence", "laserScanConfocal"], 640.8000000000001),
+                                             ["395"]), 640.8)
+        self.assertEqual(_channel_excitation(channel(["laserScanConfocal"], None), ["395"]), "N/A")
+        self.assertEqual(_channel_excitation(channel(["fluorescence", "camera"], 475.0), ["470"]), 470)
 
     def test_acquisition_date_order_resolved_by_julian_day(self):
         # NIS-Elements writes the date in the format of its computer, so the
