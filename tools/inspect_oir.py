@@ -1,9 +1,10 @@
-"""
-OIR Metadata Inspector
-Run: python inspect_oir.py path/to/your/file.oir
+"""Print all the metadata oirfile reads from an OIR file, and save each XML block.
 
-Dumps all metadata exposed by oirfile to the console and writes each
-XML block to a separate file (oir_xml_block_<n>.xml) for easy inspection.
+Usage: python inspect_oir.py path/to/file.oir
+
+Each XML block is written beside the OIR file as
+oir_xml_block_<block id>_part<n>.xml, indented for reading. Use it to find
+where a value is stored before reading it in oir_metadata.py.
 """
 
 import sys
@@ -12,12 +13,14 @@ import xml.etree.ElementTree as ET
 import xml.dom.minidom
 
 def pretty_xml(xml_str):
+    """Return the XML indented for reading, or unchanged if it does not parse."""
     try:
         return xml.dom.minidom.parseString(xml_str).toprettyxml(indent="  ")
     except Exception:
         return xml_str
 
 def main(filepath):
+    """Print the metadata of one OIR file and write its XML blocks."""
     from oirfile import OirFile
 
     print(f"\n{'='*60}")
@@ -63,7 +66,7 @@ def main(filepath):
                         step = float(arr[1]) - float(arr[0])
                         print(f"       step = {step:.6g}  (likely units: µm for X/Y/Z, s for T)")
                     except (ValueError, TypeError):
-                        print(f"       (non-numeric axis — string labels)")
+                        print("       (not numeric: string labels)")
             else:
                 print(f"  {dim}: empty or None")
         print()
@@ -85,14 +88,13 @@ def main(filepath):
                 written.append(out_path)
                 print(f"    → Written to: {out_name}")
 
-                # Print a flat list of all tags and their text content
+                # Print every tag that holds text, with the text.
                 try:
                     root = ET.fromstring(xml_str)
-                    print(f"    Tags with text content:")
+                    print("    Tags with text content:")
                     for el in root.iter():
                         text = (el.text or "").strip()
                         if text:
-                            # Build simple path
                             print(f"      <{el.tag}>: {text!r}")
                 except Exception as e:
                     print(f"    Could not parse XML: {e}")

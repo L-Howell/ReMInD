@@ -1,7 +1,7 @@
-pylibCZIrw>=4.0.0   # Zeiss CZI files (imported by CZI_MetadataGUI)
-readlif>=0.6.4
-nd2>=0.5.0
-oirfile>=2024.1.1
-ome-types>=0.5.0    # OME-TIFF files (reads embedded OME-XML)
-sv-ttk>=2.6.0      # optional: enables polished dark/light theme for ttk widgets
-pywinstyles>=1.8   # optional: syncs the Windows title bar colour to the app theme
+# Exact versions, so that a build made today and one made next year contain
+# the same libraries. Raise them deliberately, and let CI confirm the build.
+czifile==2026.11.8    # Zeiss CZI files
+liffile==2026.11.8    # Leica LIF files
+nd2==0.12.0           # Nikon ND2 files
+oirfile==2026.10.22   # Olympus/Evident OIR files
+tifffile==2026.11.8   # OME-TIFF files (reads embedded OME-XML)
