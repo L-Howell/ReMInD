@@ -8,4 +8,4 @@ do to upgrade: a lot, some or none.
 """
 
 VERSION = "4.0.0"
-RELEASE_DATE = "November 2026"
+RELEASE_DATE = "December 2026"
