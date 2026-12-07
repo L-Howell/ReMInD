@@ -1,11 +1,9 @@
-"""
-ReMInD - Recommended Metadata Interface for Documentation
+"""The ReMInD window and the program's entry point.
 
-The ReMInD window, and the program's entry point. The window is a form for
-recording an imaging experiment's metadata, which is saved as a ReadMe.txt
-beside the raw data. It fills the form from image files with the
-metadata_extractors package, saves and loads with readme_io, and takes its
-look from theme.
+ReMInD (Recommended Metadata Interface for Documentation) records an imaging
+experiment's metadata in a ReadMe.txt saved beside the raw data. The window
+fills its form from image files with the metadata_extractors package, saves
+and loads with readme_io, and takes its colours and fonts from theme.
 
 Copyright (C) 2025  Nicholas Condon (IMB Microscopy, The University of Queensland)
 Copyright (C) 2025-2026  Liam Howell (Sydney Microscopy and Microanalysis,
@@ -47,7 +45,7 @@ APP_AUTHOR = "Nicholas Condon, IMB Microscopy, The University of Queensland, Bri
 FORM_FIELDS = [
     ("Experiment name", "", "Title of the experiment, e.g. Drug screen, plate 2"),
     ("Storage Location", "", "Where the raw data is stored, e.g. a data repository / shared drive or project name"),
-    ("Date and time", "", "Date and time of acquisition. The Now button will autopopulate the fields"),
+    ("Date and time", "", "Date and time of acquisition. Now enters the current date and time"),
     ("Experimenter Name(s)", "", "Full name of everyone who acquired the data, e.g. Alex Researcher"),
     ("Sample Information", "", "e.g. Sample ID, or cell line, animal strain"),
     ("Genetic Modifications", "", "e.g. eGFP- mCherry-y"),
@@ -64,11 +62,12 @@ FORM_FIELDS = [
     ("Channel info", "", "Excitation wavelength and target of each channel, in order of acquisition,\ne.g. 405 (DAPI), 488 (GFP-tubulin), 561 (mCherry)"),
     ("Z-stack", ["Yes", "No", "Both"], "Was a Z-stack acquired?"),
     ("Time series", ["Yes", "No", "Both"], "Was a time-lapse series acquired?"),
-    ("Image format", "", "Image file format (e.g., .czi, .tif, .lif, .oir)."),
+    ("Image format", "", "Image file format, e.g. .czi, .tif, .lif, .oir"),
     ("Notes", "", "Analysis intent or relevant notes."),
 ]
 
-# Below this width of the form area the cards are stacked in one column.
+# Width of the form area in pixels. In a narrower window, two cards side by
+# side leave too little room for the fields, so the cards are stacked.
 TWO_COLUMN_WIDTH = 1050
 
 # Card title -> (row, column, rows spanned, columns spanned) in the two-column
@@ -132,11 +131,10 @@ IMAGE_READERS = {
 
 
 class RemindApp:
-    """
-    The ReMInD window: the form, its toolbar and the action behind each button.
+    """The ReMInD window: the form, its toolbar and the action behind each button.
 
     Args:
-        root (tkinter.Tk): the window to build the form in.
+        root (tkinter.Tk): The window to build the form in.
     """
 
     def __init__(self, root):
@@ -445,7 +443,7 @@ class RemindApp:
         self.fill_form({}, [], {})
 
     def clear_form(self):
-        """Empty the form and put back the startup template's values, after a prompt about unsaved changes."""
+        """Empty the form and put back the template's values, after asking about unsaved changes."""
         if not self.may_discard_changes():
             return
         self.empty_form()
@@ -499,7 +497,7 @@ class RemindApp:
         )
 
     def default_filename(self, suffix):
-        """Return "<experiment name>_<suffix>" with unsafe characters removed, or just the suffix."""
+        """Return "<experiment name>_<suffix>" without unsafe characters, or only the suffix."""
         name = self.entries["Experiment name"].get().strip()
         clean_name = "".join(c for c in name if c.isalnum() or c in (' ', '-', '_')).rstrip()
         return f"{clean_name}_{suffix}" if clean_name else suffix
@@ -518,7 +516,7 @@ class RemindApp:
             self.mark_saved()
             self.status_label.configure(text=f"Saved {os.path.basename(save_path)}.")
         except Exception as e:
-            messagebox.showerror("Error", f"Could not write file: {e}")
+            messagebox.showerror("Could not save", f"Could not write file: {e}")
 
     def export_as_json(self):
         """Save the form and the image metadata as a JSON file where the user chooses."""
@@ -534,7 +532,7 @@ class RemindApp:
             self.mark_saved()
             self.status_label.configure(text=f"Saved {os.path.basename(save_path)}.")
         except Exception as e:
-            messagebox.showerror("Error", f"Could not write JSON file: {e}")
+            messagebox.showerror("Could not save", f"Could not write JSON file: {e}")
 
     def mark_saved(self):
         """Record the form's current content as saved."""
@@ -546,6 +544,7 @@ class RemindApp:
             "Discard changes?", "The form has changes that have not been saved. Discard them?")
 
     def close_window(self):
+        """Close the window, after a prompt about unsaved changes."""
         if self.may_discard_changes():
             self.root.destroy()
 
@@ -557,7 +556,7 @@ class RemindApp:
             self.load_readme_file(path)
 
     def load_readme_file(self, path):
-        """Replace the form's content, including template values, with a ReadMe.txt or JSON export."""
+        """Replace the whole form, template values included, with a ReadMe.txt or JSON export."""
         content = self.read_readme_file(path)
         if content is None:
             return
@@ -571,12 +570,15 @@ class RemindApp:
         self.status_label.configure(text=f"Loaded {os.path.basename(path)}.")
 
     def read_readme_file(self, path):
-        """Return (fields, filename_key, metadata) from a ReadMe, template or JSON export, or None."""
+        """Return (fields, filename_key, metadata) from a ReadMe, template or JSON export.
+
+        If the file cannot be read, show the error and return None.
+        """
         try:
             with open(path, "r", encoding="utf-8") as f:
                 return (parse_json if path.lower().endswith(".json") else parse_readme)(f.read())
         except Exception as e:
-            messagebox.showerror("Error", f"Could not load file: {e}")
+            messagebox.showerror("Could not load", f"Could not load file: {e}")
             return None
 
     def load_template(self, path):
@@ -618,7 +620,7 @@ class RemindApp:
         """Fill the form from an image file's metadata, and show the metadata."""
         ext = os.path.splitext(path)[1].lower()
         if ext not in IMAGE_READERS:
-            messagebox.showinfo("Not Supported", "Only CZI, LIF, ND2, OIR and OME-TIFF files are supported for metadata extraction at this time.")
+            messagebox.showinfo("Format not supported", "Only CZI, LIF, ND2, OIR and OME-TIFF files are supported. Fill in the form by hand.")
             return
 
         format_name, read_metadata = IMAGE_READERS[ext]
@@ -627,7 +629,7 @@ class RemindApp:
             form_values = merge_form_fields([metadata_to_form_fields(image) for image in per_image])
             metadata = combine_image_metadata(per_image)
         except Exception as e:
-            messagebox.showerror("Error", f"Could not read the {format_name} file:\n{e}")
+            messagebox.showerror("Could not read image file", f"Could not read the {format_name} file:\n{e}")
             return
 
         # The facility's own name for the instrument, from the template, is more
@@ -710,7 +712,7 @@ class RemindApp:
         if sys.platform != "win32":
             return
         try:
-            self.root.update()  # the window needs a handle before it can be styled
+            self.root.update()  # Tk creates the window's handle on the first update
             window = ctypes.windll.user32.GetParent(self.root.winfo_id())
             dark = ctypes.c_int(1 if self.dark_mode else 0)
             # 20 is DWMWA_USE_IMMERSIVE_DARK_MODE.
@@ -850,17 +852,17 @@ def find_templates(folder):
 
 
 def check_installation(log_path):
-    """
-    Check that a built executable can load everything it needs.
+    """Check that a built executable can load every file format's library and build the window.
 
-    This imports the library of every file format and builds the window. CI
-    runs it on the built executable with the --check option.
+    CI runs this on the built executable with the --check option, because a
+    windowed program has no console to show an import error.
 
     Args:
-        log_path (str): the file to write any problems to, or "OK".
+        log_path (str): The file to write to. It receives one line per
+            problem, or "OK" if there are none.
 
     Returns:
-        int: the process exit code, 0 if everything loads and 1 otherwise.
+        int: The process exit code: 0 if everything loads, and 1 otherwise.
     """
     problems = []
     for extension, (format_name, read) in IMAGE_READERS.items():
@@ -869,7 +871,7 @@ def check_installation(log_path):
         except ImportError as e:
             problems.append(f"{format_name}: {e}")
         except Exception:
-            pass  # expected: the file does not exist, but the library loaded
+            pass  # The file does not exist, but the library loaded.
     try:
         root = tk.Tk()
         RemindApp(root)

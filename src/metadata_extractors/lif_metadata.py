@@ -1,15 +1,14 @@
-"""
-Read the metadata of Leica LIF files.
+"""Read the metadata of Leica LIF files.
 
 remind.py calls extract_lif_metadata when the user loads a .lif file. The
 results use the same keys as the other extractors, so field_mapping can fill
 the form from them. The file is read with the liffile library.
 
 A LIF file is a project that can hold many images. Each image can have its
-own objective, channels and scan settings. So every value is read from the
-XML of its own image, and the result has one dict per image. Both layouts of
-the hardware settings are read: the "HardwareSetting" block that LAS X
-writes, and the older "HardwareSettingList" block that LAS AF writes.
+own objective, channels and scan settings, so every value is read from the
+XML of its own image. The result has one dict per image. Both layouts of the
+hardware settings are read: the "HardwareSetting" block that LAS X writes,
+and the older "HardwareSettingList" block that LAS AF writes.
 """
 
 import datetime
@@ -18,7 +17,7 @@ from liffile import LifFile
 
 try:
     from ._common import immersion_term, imaging_mode_term
-except ImportError:  # allow running as a standalone script
+except ImportError:  # Run as a standalone script.
     from _common import immersion_term, imaging_mode_term
 
 
@@ -27,22 +26,21 @@ _AXES = {"1": "X", "2": "Y", "3": "Z", "4": "T"}
 
 
 def extract_lif_metadata(lif_path):
-    """
-    Extract metadata from a Leica LIF file.
+    """Extract metadata from a Leica LIF file.
 
     Args:
-        lif_path (str): path to the .lif file.
+        lif_path (str): The path of the .lif file.
 
     Returns:
-        list[dict]: one metadata dict per image, in the order of the LAS X
+        list[dict]: One metadata dict per image, in the order of the LAS X
         project tree. A FLIM result is left out, but the images made from it
         are included. Each image's name includes the folders it is in. Every
         dict has the same keys. A value the image does not record is "N/A",
         or ["N/A"] for the per-channel lists.
 
     Raises:
-        ValueError: if the file contains no images.
-        Exception: if liffile cannot read the file.
+        ValueError: If the file contains no images.
+        Exception: If liffile cannot read the file.
     """
     with LifFile(lif_path) as lif:
         # A FLIM result holds photon arrival data with no Image settings block.
@@ -119,12 +117,12 @@ def _las_x_settings(hardware):
     if definition is None:
         return {}
 
-    # A sequential scan stores one settings block per sequence. The detectors
-    # and laser lines in use are the ones recorded there.
+    # A sequential scan stores one settings block per sequence, and records
+    # the detectors and laser lines in use there.
     scans = hardware.findall("./LDM_Block_Sequential/LDM_Block_Sequential_List/*") or [definition]
     detectors, lasers_by_scan, bands = [], [], []
     for scan in scans:
-        # Every line the laser offers is listed. The ones in use have power.
+        # Every line the laser offers is listed. A line in use has power above 0.
         lasers = [line.get("LaserLine") for line in scan.findall("./AotfList/Aotf/LaserLineSetting")
                   if float(line.get("IntensityDev") or 0) > 0]
         lasers_by_scan.append(lasers)
@@ -202,7 +200,7 @@ def _channels(image, settings):
             # Older files do not label the channels, but the active detectors
             # correspond to them when there are equally many of each.
             detector, dye, lasers = detectors[index]
-        # Without a detector name, the display colour (e.g. "Green") names the channel.
+        # Without a detector name, the display colour, such as "Green", names the channel.
         names.append(detector or channel.get("LUTName") or "N/A")
         dyes.append(dye or "N/A")
         # The file lists the lasers of each scan, not which laser goes with
@@ -220,7 +218,7 @@ def _objective_medium(objective_name):
 
 
 def _dimensions(image):
-    """Return {axis: (size, length)} for the image's X, Y, Z and T axes, in metres or seconds."""
+    """Return {axis: (size, length)} for the X, Y, Z and T axes, in metres or seconds."""
     dimensions = {}
     for d in image.findall("./ImageDescription/Dimensions/DimensionDescription"):
         axis = _AXES.get(d.get("DimID"))

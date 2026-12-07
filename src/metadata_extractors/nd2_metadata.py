@@ -1,5 +1,4 @@
-"""
-Read the metadata of Nikon ND2 files.
+"""Read the metadata of Nikon ND2 files.
 
 remind.py calls extract_nd2_metadata when the user loads a .nd2 file. The
 result uses the same keys as the other extractors, so field_mapping can fill
@@ -16,12 +15,12 @@ from nd2 import ND2File
 
 try:
     from ._common import immersion_from_refractive_index
-except ImportError:  # allow running as a standalone script
+except ImportError:  # Run as a standalone script.
     from _common import immersion_from_refractive_index
 
 
-# nd2 modality flag -> the form's term, most specific first, because a channel
-# usually has several flags, e.g. "fluorescence" and "laserScanConfocal".
+# nd2 modality flag -> the form's term. A channel usually has several flags,
+# such as "fluorescence" and "laserScanConfocal", so the most specific is first.
 _MODALITY_TERMS = [
     ("sora", "SoRa"),
     ("TIRF", "TIRF"),
@@ -41,25 +40,24 @@ _NAME_MEDIA = [(r"\bOil\b", "Oil"), (r"\bWI\b", "Water"), (r"\bSil\b", "Silicone
 
 
 def extract_nd2_metadata(file_path):
-    """
-    Extract metadata from a Nikon ND2 file.
+    """Extract metadata from a Nikon ND2 file.
 
     Args:
-        file_path (str): path to the .nd2 file.
+        file_path (str): The path of the .nd2 file.
 
     Returns:
-        dict: the metadata. A value the file does not record is "N/A", or
-        ["N/A"] for the per-channel lists. "Document Creation Date" is
-        "YYYY-MM-DD HH:MM:SS" in the acquisition computer's local time, when
-        the order of day and month can be worked out. Otherwise it is the
-        date text from the file. "System Name" is the microscope named in the
+        dict: The metadata. A value the file does not record is "N/A", or
+        ["N/A"] for the per-channel lists. If the order of day and month can
+        be worked out, "Document Creation Date" is "YYYY-MM-DD HH:MM:SS" in
+        the acquisition computer's local time. Otherwise it is the date text
+        from the file. "System Name" is the microscope named in the
         acquisition settings, which most ND2 files leave out. The file does
-        not name the immersion medium, so "Objective Medium" comes from the
-        objective name (e.g. "Oil", "WI") or else the refractive index.
-        "Size Z" and "Size T" are 1 when the file has no such axis.
+        not name the immersion medium, so "Objective Medium" comes from a
+        word in the objective name, such as "Oil" or "WI", or else from the
+        refractive index. If the file has no Z or T axis, its size is 1.
 
     Raises:
-        Exception: if the nd2 library cannot read the file.
+        Exception: If the nd2 library cannot read the file.
     """
     with ND2File(file_path) as nd2_file:
         text = nd2_file.text_info or {}
@@ -107,7 +105,7 @@ def extract_nd2_metadata(file_path):
 
 
 def _acquisition_date(text, julian_day):
-    """Return the date text as "YYYY-MM-DD HH:MM:SS", or unchanged if its day and month are unclear."""
+    """Return the date as "YYYY-MM-DD HH:MM:SS", or unchanged if the day and month are unclear."""
     # NIS-Elements writes the local time in the acquisition computer's date
     # format: "10/4/2019 10:35:36 AM" with the month first, or "04/10/2019
     # 10:35:36" with the day first. The text does not show which. The Julian
@@ -134,7 +132,7 @@ def _julian_day(nd2_file):
     """Return the Julian day number of the first frame, or None."""
     try:
         return nd2_file.frame_metadata(0).channels[0].time.absoluteJulianDayNumber
-    except Exception:  # older files have no such record, and fail in different ways
+    except Exception:  # Older files have no such record, and fail in different ways.
         return None
 
 
@@ -168,9 +166,9 @@ def _channel_excitation(channel, lines):
 
 
 def _lines_on(description):
-    """Return the wavelengths of the lines switched on in each channel of the settings text."""
+    """Return the wavelengths of the lines switched on in each channel's block of settings text."""
     # The text has one block per channel, starting at its "Name:" line. Each
-    # light source line reads e.g. "Line:2; ExW:488; Power: 5.0; On".
+    # light source line reads like "Line:2; ExW:488; Power: 5.0; On".
     blocks = re.split(r"^\s*Name:.*$", description, flags=re.MULTILINE)[1:]
     return [re.findall(r"Line:\d+;\s*ExW:(\d+);[^\n]*?\bOn\b", block) for block in blocks]
 

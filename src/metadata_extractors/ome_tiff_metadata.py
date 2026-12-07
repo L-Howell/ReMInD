@@ -1,5 +1,4 @@
-"""
-Read the metadata of OME-TIFF files.
+"""Read the metadata of OME-TIFF files.
 
 remind.py calls extract_ometiff_metadata when the user loads a .tif or .tiff
 file. The results use the same keys as the other extractors, so
@@ -15,7 +14,7 @@ from tifffile import TiffFile
 
 try:
     from ._common import immersion_term, imaging_mode_term, parse_xml
-except ImportError:  # allow running as a standalone script
+except ImportError:  # Run as a standalone script.
     from _common import immersion_term, imaging_mode_term, parse_xml
 
 
@@ -25,22 +24,22 @@ _TO_MICROMETRES = {"nm": 1e-3, "µm": 1, "um": 1, "mm": 1e3, "cm": 1e4, "m": 1e6
 
 
 def extract_ometiff_metadata(file_path):
-    """
-    Extract metadata from an OME-TIFF file.
+    """Extract metadata from an OME-TIFF file.
 
     Args:
-        file_path (str): path to the .tif or .tiff file.
+        file_path (str): The path of the .tif or .tiff file.
 
     Returns:
-        list[dict]: one metadata dict per image in the file. A value the file
+        list[dict]: One metadata dict per image in the file. A value the file
         does not record is "N/A". Pixel sizes are converted to micrometres.
         Wavelengths are given as written, which is nanometres unless the
         file records another unit.
 
     Raises:
-        ValueError: if the TIFF holds no OME-XML, as in a plain TIFF, or the
-            OME-XML describes no images.
-        Exception: if tifffile cannot read the file.
+        ValueError: If the TIFF holds no OME-XML, as in a plain TIFF, or the
+            OME-XML describes no images, as in a file whose OME-XML is in a
+            companion file.
+        Exception: If tifffile cannot read the file.
     """
     with TiffFile(file_path) as tif:
         ome_xml = tif.ome_metadata
@@ -80,7 +79,7 @@ def _image_metadata(root, image):
     if medium == "N/A" and settings is not None:
         medium = settings.get("Medium") or "N/A"
 
-    # The form takes one imaging mode, so the most common among the channels is used.
+    # The form takes one imaging mode, so the channels' most common mode is used.
     modes = Counter(c.get("AcquisitionMode") for c in channels if c.get("AcquisitionMode"))
     mode = imaging_mode_term(modes.most_common(1)[0][0]) if modes else "N/A"
 

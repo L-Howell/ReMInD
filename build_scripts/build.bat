@@ -1,9 +1,10 @@
 @echo off
 echo Building ReMInD executable...
 echo.
-echo NOTE: with conda, run this from an ACTIVATED env (e.g. "conda activate remind-py312").
-echo Activation puts the env's Library\bin on PATH, which PyInstaller needs to find
-echo the Tcl/Tk and other DLLs - otherwise the resulting exe fails to launch.
+echo NOTE: with conda, run this from an ACTIVATED environment, for example after
+echo "conda activate remind-py312". Activation puts the environment's Library\bin
+echo on PATH, where PyInstaller finds the Tcl/Tk and other DLLs. Without them, the
+echo executable fails to start.
 echo.
 
 echo Installing requirements...

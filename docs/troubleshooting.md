@@ -31,9 +31,12 @@ causes:
   or in Fiji.
 - **"No OME-XML metadata found in this TIFF"**: the file is a plain TIFF, which holds
   no microscope metadata. Fill in the form by hand.
+- **"The OME-TIFF describes no images"**: the file holds only pixel data, and its
+  OME-XML is in a companion file, as in some Leica exports. Load the file from the
+  same set whose OME-XML describes the images, or the original project.
 - **"No images found in LIF file"**: the Leica project holds no images.
 
-If a file opens in the acquisition software but not in ReMInD, please
+If a file opens in the acquisition software but not in ReMInD,
 [report it](#reporting-a-problem).
 
 ### A field was not filled in, or holds the wrong value
@@ -59,7 +62,7 @@ Known cases:
   taken with different settings. See
   [Files that hold several images](user-guide.md#files-that-hold-several-images).
 
-If the acquisition software shows a value that ReMInD did not find, please
+If the acquisition software shows a value that ReMInD did not find,
 [report it](#reporting-a-problem).
 
 ## Templates
@@ -75,7 +78,7 @@ If the acquisition software shows a value that ReMInD did not find, please
 ### A value in the template does not appear
 
 Each line must be the field's label exactly as it appears in the form, then a colon
-and a space, then the value, e.g. `Microscope name: Confocal 5`. Lines with any other
+and a space, then the value, for example `Microscope name: Confocal 5`. Lines with any other
 label are ignored.
 
 ## Saving and loading a ReadMe
@@ -102,11 +105,11 @@ label are ignored.
 
 [Open an issue](https://github.com/L-Howell/ReMInD/issues) and include:
 
-- the ReMInD version (shown in the window title and in Help);
-- the Windows version;
-- the image file format, and the microscope and acquisition software version if you
-  know them;
-- the exact error message, or a screenshot;
-- what you did before the problem appeared.
+- The ReMInD version, shown in the window title and in Help.
+- The Windows version.
+- The image file format, and the microscope and acquisition software version if you
+  know them.
+- The exact error message, or a screenshot.
+- What you did before the problem appeared.
 
 A small example file that shows the problem helps most of all.

@@ -1,5 +1,4 @@
-"""
-The text of the Help window, which remind.py formats and shows.
+"""The text of the Help window, which remind.py formats and shows.
 
 The text has one paragraph per line. The first line is the title. The start
 of each other line sets its format:
@@ -20,7 +19,7 @@ ReMInD Help
 1. Click Load Fields from Image File and choose one of your image files. ReMInD fills in the metadata the file already contains.
 2. Check the highlighted fields, then fill in the rest. No field is compulsory.
 3. Click Generate ReadMe.txt and save it in the same folder as your image data.
-  To change a record later, open it with Load ReadMe.txt, edit it and generate it again (or just edit the .txt file directly).
+  To change a record later, open it with Load ReadMe.txt, edit it and generate it again. You can also edit the .txt file in any text editor.
 
 # Loading an image file
 - Reads CZI (Zeiss), LIF (Leica), ND2 (Nikon), OIR (Evident/Olympus) and OME-TIFF files.
@@ -31,14 +30,14 @@ ReMInD Help
 - Everything read from the file is listed under Extracted Image Metadata and saved with the ReadMe.
 
 # Filling in the form
-- Channel info: give each channel as excitation wavelength and target, in order of acquisition, e.g. 405 (DAPI), 488 (GFP-tubulin), 561 (mCherry).
+- Channel info: give each channel as excitation wavelength and target, in order of acquisition, for example 405 (DAPI), 488 (GFP-tubulin), 561 (mCherry).
 - The dropdown lists accept typed text. If no option fits, type your own.
 - Storage Location: where the raw data will be kept, typically your project folder on your institution's research data store.
 - Some fields may be pre-filled from a template set up for this instrument. Clear Form returns to those values.
 - Hover over any field for a description.
 
 # Filename Key
-- Records what the labels in your file names mean. Enter a keyword from the file names on the left and the group or treatment it identifies on the right, e.g. "ctrl" and "Vehicle control".
+- Records what the labels in your file names mean. Enter a keyword from the file names on the left and the group or treatment it identifies on the right, for example "ctrl" and "Vehicle control".
 - Each keyword must appear only in the file names of its own group.
 
 # Saving and reopening

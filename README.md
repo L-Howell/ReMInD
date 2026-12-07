@@ -5,7 +5,7 @@
 **Recommended Metadata Interface for Documentation**
 
 A small Windows program that supports [FAIR](https://www.go-fair.org/fair-principles/) data management in microscopy<br>
-by making it easy to record metadata at the point of acquisition.
+by recording metadata at the point of acquisition.
 
 [![CI](https://github.com/L-Howell/ReMInD/actions/workflows/ci.yml/badge.svg)](https://github.com/L-Howell/ReMInD/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/L-Howell/ReMInD)](https://github.com/L-Howell/ReMInD/releases/latest)
@@ -31,7 +31,7 @@ imaged. ReMInD puts both in one record. Load an image file and it fills in what 
 already contains, such as the objective, the channels and the acquisition date. You add
 the rest: sample, labels, fixation, storage location and notes.
 
-The result is a plain-text file that anyone can easily read without needing ReMInD:
+The result is a plain-text file that anyone can read without ReMInD:
 
 ```text
 Experiment name: Brain section tiling, cohort 3
@@ -80,8 +80,8 @@ A file that holds several images, such as a Leica project, is read in full. Sett
 that differ between its images are all listed.
 
 > [!NOTE]
-> The amount and type of metadata a file can supply depends on the format, microscope,
-> and controlling software version. Always check the highlighted fields to confirm they are accurate. The form also
+> The metadata a file supplies depends on the format, the microscope and the version of
+> its acquisition software. Check the highlighted fields before you save. The form also
 > works without an image file.
 
 ## For facilities

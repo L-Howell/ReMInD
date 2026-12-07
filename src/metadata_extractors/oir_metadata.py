@@ -1,5 +1,4 @@
-"""
-Read the metadata of Olympus/Evident OIR files.
+"""Read the metadata of Olympus/Evident OIR files.
 
 remind.py calls extract_oir_metadata when the user loads a .oir file. The
 result uses the same keys as the other extractors, so field_mapping can fill
@@ -16,27 +15,26 @@ from oirfile import OirFile
 
 try:
     from ._common import immersion_term, imaging_mode_term, parse_xml
-except ImportError:  # allow running as a standalone script
+except ImportError:  # Run as a standalone script.
     from _common import immersion_term, imaging_mode_term, parse_xml
 
 
 def extract_oir_metadata(file_path):
-    """
-    Extract metadata from an Olympus/Evident OIR file.
+    """Extract metadata from an Olympus/Evident OIR file.
 
     Args:
-        file_path (str): path to the .oir file.
+        file_path (str): The path of the .oir file.
 
     Returns:
-        dict: the metadata. A value the file does not record is "N/A".
+        dict: The metadata. A value the file does not record is "N/A".
         Per-channel values are lists with one entry per channel, in the order
         of the image data. Lengths are in micrometres and wavelengths in
         nanometres. A channel excited by several lasers lists them joined
-        with "/", e.g. "405/488". "Size Z", "Size T" and "Size C" are 1 when
-        the file has no such axis.
+        with "/", such as "405/488". If the file has no Z, T or C axis, its
+        size is 1.
 
     Raises:
-        Exception: if oirfile cannot read the file.
+        Exception: If oirfile cannot read the file.
     """
     with OirFile(file_path) as oir:
         sizes = oir.sizes
@@ -54,7 +52,7 @@ def extract_oir_metadata(file_path):
     length = next((root.find(".//length") for root in roots if root.find(".//length") is not None), None)
     pixel_size = {axis: _number(length.findtext(axis.lower())) if length is not None else "N/A" for axis in "XYZ"}
     if "Z" not in sizes:
-        pixel_size["Z"] = "N/A"  # the file gives a Z step even for a single plane
+        pixel_size["Z"] = "N/A"  # The file gives a Z step even for a single plane.
     image_size = {axis: _number(sizes[axis] * pixel_size[axis]) if axis in sizes and pixel_size[axis] != "N/A"
                   else "N/A" for axis in "XYZ"}
 
@@ -67,7 +65,7 @@ def extract_oir_metadata(file_path):
 
     excitation = emission = pinholes = ["N/A"] * count
     settings = next((s for s in map(_channel_settings, roots) if s), [])
-    # When one channel was saved but several are described, the file does not
+    # If one channel was saved but several are described, the file does not
     # record which one it is, so nothing is reported for it.
     if settings and (channel_axis is not None or len(settings) == 1):
         if channel_axis is None:
@@ -108,7 +106,7 @@ def extract_oir_metadata(file_path):
 
 
 def _channel_settings(root):
-    """Return the name, excitation, emission band and pinhole of each channel in an XML block."""
+    """Return the name, excitation, emission band and pinhole of each channel in one XML block."""
     settings = []
     seen = set()
     for channel in root.findall(".//phase/group/channel"):
@@ -148,7 +146,7 @@ def _parse_blocks(xml_metadata):
 
 
 def _find_text(roots, *paths):
-    """Return the text of the first non-empty element at any of the paths below the roots, or "N/A"."""
+    """Return the first non-empty text at any of the paths below the roots, or "N/A"."""
     for root in roots:
         for path in paths:
             text = (root.findtext(f".//{path}") or "").strip()

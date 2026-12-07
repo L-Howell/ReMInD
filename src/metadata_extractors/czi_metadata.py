@@ -1,5 +1,4 @@
-"""
-Read the metadata of Zeiss CZI files.
+"""Read the metadata of Zeiss CZI files.
 
 remind.py calls extract_czi_metadata when the user loads a .czi file. The
 result uses the same keys as the other extractors, so field_mapping can fill
@@ -12,22 +11,20 @@ from czifile import CziFile
 
 
 def extract_czi_metadata(file_path):
-    """
-    Extract metadata from a Zeiss CZI file.
+    """Extract metadata from a Zeiss CZI file.
 
     Args:
-        file_path (str): path to the .czi file.
+        file_path (str): The path of the .czi file.
 
     Returns:
-        dict: the metadata. A value the file does not record is "N/A".
+        dict: The metadata. A value the file does not record is "N/A".
         Per-channel values are lists with one entry per channel, in file
-        order. They are empty lists if the file describes no channels.
-        Lengths are in micrometres and wavelengths in nanometres. "Size Z",
-        "Size T", "Size S" and "Size M" are 1 when the file has no such
-        dimension.
+        order. If the file describes no channels, they are empty lists.
+        Lengths are in micrometres and wavelengths in nanometres. If the file
+        has no Z, T, S or M dimension, its size is 1.
 
     Raises:
-        Exception: if czifile cannot read the file.
+        Exception: If czifile cannot read the file.
     """
     with CziFile(file_path) as czi:
         metadata = czi.xml_element.find("Metadata")
@@ -43,7 +40,7 @@ def extract_czi_metadata(file_path):
 
     # Pixel sizes are stored in metres. A laser scanning system records them
     # with the acquisition settings. Every file has them under Scaling, which
-    # is used when the acquisition settings do not have them.
+    # is the fallback.
     scaling = {d.get("Id"): _text(d, "Value") for d in metadata.findall("Scaling/Items/Distance")}
     sizes = {axis: _count(_text(image, f"Size{axis}")) for axis in "XYZTSM"}
     pixel_size, image_size = {}, {}
@@ -52,7 +49,7 @@ def extract_czi_metadata(file_path):
         if value in ("N/A", 0):
             value = _number(scaling.get(axis), 1e6)
         if axis == "Z" and sizes["Z"] == 1:
-            value = "N/A"  # the file gives a Z step even for a single plane
+            value = "N/A"  # The file gives a Z step even for a single plane.
         pixel_size[axis] = value
         image_size[axis] = _number(sizes[axis] * value) if value != "N/A" else "N/A"
 
@@ -134,8 +131,8 @@ def _detector_for(channel_name, detectors):
 
 def _excitation(channel):
     """Return a channel's excitation wavelength in nm, or "N/A"."""
-    # ExcitationWavelength is the dye's peak, so the laser line that lit the
-    # channel is used instead when there is exactly one.
+    # ExcitationWavelength is the dye's peak. If exactly one laser line lit the
+    # channel, that line is the more direct record.
     lasers = [w.text for w in channel.findall("LightSourcesSettings/LightSourceSettings/Wavelength")]
     return _number(lasers[0] if len(lasers) == 1 else _text(channel, "ExcitationWavelength"))
 
@@ -157,7 +154,7 @@ def _detection_range(detector, channel):
 
 
 def _text(element, path, default="N/A"):
-    """Return the text of the element at path below element, or default if it is missing or empty."""
+    """Return the text at path below element, or default if it is missing or empty."""
     found = element.findtext(path) if element is not None else None
     return found.strip() if found and found.strip() else default
 
@@ -172,7 +169,7 @@ def _number(value, scale=1, decimals=3):
 
 def _count(value):
     """Return a dimension size as an int, or 1 if it is missing."""
-    # CZI leaves out a dimension that has a single plane, time point, scene or tile.
+    # CZI leaves out a dimension with a single plane, time point, scene or tile.
     try:
         return int(float(value))
     except (TypeError, ValueError):

@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from metadata_extractors._common import combine_image_metadata
 from metadata_extractors.field_mapping import merge_form_fields, metadata_to_form_fields
 
-# One value for every key the mappers read.
+# One value for every key that metadata_to_form_fields reads.
 COMMON_METADATA = {
     "Document Creation Date": "2026-06-02T10:00:00",
     "System Name": "LSM 980",
@@ -18,6 +18,7 @@ COMMON_METADATA = {
     "Size Z": 12,
     "Size T": 1,
 }
+
 
 class FieldMappingTest(unittest.TestCase):
     def test_missing_metadata_not_copied_to_form(self):

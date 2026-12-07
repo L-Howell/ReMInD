@@ -1,5 +1,4 @@
-"""
-Each extractor read against real files from the vendor's own software.
+"""Each extractor read against real files from the vendor's own software.
 
 tests/data/vendor_formats holds one folder per software version, each with a
 single plane (2d), a time series (2d_t), a Z-stack (3d) and both (3d_t).

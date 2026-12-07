@@ -1,5 +1,7 @@
-"""Tests of the form's behaviour. They open the real window, so they are
-skipped where no display is available."""
+"""Tests of the form's behaviour.
+
+These open the real window, so they are skipped where no display is available.
+"""
 
 import os
 import sys
@@ -19,7 +21,7 @@ IMAGE_METADATA = {"System Name": "LSM 980", "Objective Model": "Plan-Apochromat 
 class FormFieldsTest(unittest.TestCase):
     def test_field_mapping_labels_and_options_exist_in_form(self):
         # The form silently ignores labels it does not have, so a label that
-        # drifts from the form's (e.g. "Z stack" for "Z-stack") would stop a
+        # drifts from the form's ("Z stack" for "Z-stack", for example) would stop a
         # field being filled without any error.
         options = {label: choices for label, choices, _ in remind.FORM_FIELDS}
         mapped = remind.metadata_to_form_fields(COMMON_METADATA)
@@ -39,7 +41,7 @@ class FormTest(unittest.TestCase):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
 
-        # Message boxes block until clicked, and the real readers need image files.
+        # Message boxes block until clicked, and the real readers read image files.
         for patch in (
             mock.patch.object(remind, "messagebox"),
             mock.patch.object(remind, "application_folder", return_value=self.folder.name),
@@ -81,7 +83,7 @@ class FormTest(unittest.TestCase):
         remind.messagebox.askyesno.return_value = True
         self.app.clear_form()
         self.assertEqual(self.field("Experiment name"), "")
-        # No changes are unsaved, so the window now closes without a prompt.
+        # The form has no unsaved changes, so the window closes without a prompt.
         remind.messagebox.askyesno.reset_mock()
         self.assertTrue(self.app.may_discard_changes())
         remind.messagebox.askyesno.assert_not_called()
@@ -147,8 +149,8 @@ class FormTest(unittest.TestCase):
         self.assertEqual(self.app.readme_text(), before)
 
     def test_non_ascii_text_preserved_through_save_and_load(self):
-        # Windows does not use UTF-8 by default, and cannot store "α" at all
-        # in its usual encoding.
+        # Windows does not use UTF-8 by default, and its usual encoding cannot
+        # store "α".
         path = os.path.join(self.folder.name, "ReadME.txt")
         self.app.set_field("Antibody or probes", "anti-α-tubulin, Alexa Fluor 488")
         self.app.set_field("Sample Information", "5 µm sections")
@@ -161,6 +163,7 @@ class FormTest(unittest.TestCase):
 
         self.assertEqual(self.field("Antibody or probes"), "anti-α-tubulin, Alexa Fluor 488")
         self.assertEqual(self.field("Sample Information"), "5 µm sections")
+
 
 if __name__ == "__main__":
     unittest.main()

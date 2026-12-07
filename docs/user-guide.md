@@ -41,10 +41,10 @@ bottom of the form and is saved with the ReadMe.
 ### Things to check
 
 - **Channel info** is written as excitation wavelength and target for each channel,
-  in file order, e.g. `405 (DAPI), 561 (Alexa Fluor 568)`. The target is the dye set
+  in file order, for example `405 (DAPI), 561 (Alexa Fluor 568)`. The target is the dye set
   in the acquisition software, or the channel name where no dye was set. Replace it
   with your own label where needed. A part the file does not record is left out, so
-  a channel can appear as just `405` or just `DAPI`.
+  a channel can appear as only `405` or only `DAPI`.
 - **Immersion**: a file records only that an objective uses oil, so it is filled in as
   `Oil`. Choose `Oil-23` or `Oil-37` if you know which was used. `Multi-immersion`
   means the objective takes several media; replace it with the one you used.
@@ -55,11 +55,12 @@ bottom of the form and is saved with the ReadMe.
 ### Files that hold several images
 
 A Leica project or a multi-series OME-TIFF can hold images taken with different
-settings. ReMInD reads every image.
+settings. ReMInD reads every image. In a Leica project, a FLIM result's photon data is
+skipped, but the intensity and lifetime images made from it are read.
 
 - Where every image has the same value, it is shown once.
-- Where they differ, every distinct value is listed, most common first, e.g.
-  `63x/1.40 OIL; 10x/0.40 DRY`. The Extracted Image Metadata also lists which images
+- Where they differ, every distinct value is listed, most common first, for
+  example `63x/1.40 OIL; 10x/0.40 DRY`. The Extracted Image Metadata also lists which images
   each value belongs to.
 - **Date and time** is that of the earliest image.
 - **Z-stack** and **Time series** are set to `Both` when only some of the images have
@@ -78,10 +79,10 @@ settings. ReMInD reads every image.
 
 The Filename Key records what the labels in your file names mean.
 
-- **Filename keyword** (left): text that appears in the file names of one group, e.g.
-  `ctrl` or `B`. It must appear only in that group's file names.
-- **Group / treatment** (right): what that group is, e.g. `Vehicle control` or
-  `10 uM Drug Y`.
+- **Filename keyword** (left): text that appears in the file names of one group, for
+  example `ctrl` or `B`. It must appear only in that group's file names.
+- **Group / treatment** (right): what that group is, for example `Vehicle control`
+  or `10 uM Drug Y`.
 
 Click **+ Add row** for more rows. A row with no keyword is not saved.
 
@@ -125,8 +126,8 @@ One template per instrument gives every ReadMe from it the same instrument name 
 storage location.
 
 1. Copy [`templates/example_ReadME_template.txt`](../templates/example_ReadME_template.txt)
-   into the folder that holds `ReMInD.exe` and rename it, e.g.
-   `Confocal5_ReadME_template.txt`.
+   into the folder that holds `ReMInD.exe` and rename it, for
+   example `Confocal5_ReadME_template.txt`.
 2. Edit **Storage Location** (the root folder users save under) and **Microscope name**
    (the facility's own name for the instrument).
 3. Leave out anything that differs between users.

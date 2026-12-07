@@ -1,10 +1,9 @@
-"""
-The colours and fonts of the ReMInD window.
+"""The colours and fonts of the ReMInD window.
 
 remind.py calls apply_theme when the window opens and when the user switches
 between dark and light mode. To change how the program looks, edit COLOURS.
 apply_theme styles every ttk widget from it, on top of Tk's built-in "clam"
-theme. No theme package or image files are needed.
+theme, so the program has no theme package or image files.
 """
 
 import tkinter.font as tkfont
@@ -42,22 +41,23 @@ HEADING_FONT = "RemindHeading"
 
 
 def apply_theme(root, mode):
-    """
-    Style every ttk widget of the application.
+    """Style every ttk widget of the application.
 
     Besides the standard widget styles, this defines these named styles:
-    "Page.TFrame" and "Page.TLabel" for widgets placed directly on the page,
-    "Band.TFrame" and "Band.TLabel" for the toolbar, "Card.TFrame" for a
-    bordered panel, "Muted.TLabel" and "Heading.TLabel" for text inside a
-    card, and "Accent.TButton" for the main button.
+
+    - "Page.TFrame" and "Page.TLabel" for widgets placed directly on the page.
+    - "Band.TFrame" and "Band.TLabel" for the toolbar.
+    - "Card.TFrame" for a bordered panel.
+    - "Muted.TLabel" and "Heading.TLabel" for text inside a card.
+    - "Accent.TButton" for the main button.
 
     Args:
-        root (tkinter.Tk): the root window.
+        root (tkinter.Tk): The root window.
         mode (str): "dark" or "light", a key of COLOURS.
 
     Returns:
-        dict: the colours now in use. The caller colours the widgets that are
-        not ttk widgets (text boxes and the scrolling canvas) from these.
+        dict: The colours of the mode. ttk styles do not reach the text
+        boxes and the scrolling canvas, so the caller colours them from this.
     """
     c = COLOURS[mode]
     _set_up_fonts(root)
@@ -86,7 +86,7 @@ def apply_theme(root, mode):
               lightcolor=[("active", c["hover"])], darkcolor=[("active", c["hover"])])
     style.configure("Accent.TButton", background=c["accent"], foreground=c["on accent"], bordercolor=c["accent"],
                     lightcolor=c["accent"], darkcolor=c["accent"])
-    # Without this, the accent button would take an ordinary button's hover
+    # Without this map, the accent button takes an ordinary button's hover
     # colour under the pointer.
     style.map("Accent.TButton", background=[("active", c["accent"])], lightcolor=[("active", c["accent"])],
               darkcolor=[("active", c["accent"])])
@@ -121,5 +121,6 @@ def _set_up_fonts(root):
     root.tk.call("font", "create", BODY_FONT, "-family", family, "-size", -14)
     root.tk.call("font", "create", HEADING_FONT, "-family", family, "-size", -16, "-weight", "bold")
     for name in ("TkTextFont", "TkDefaultFont"):
-        # Text boxes and fields use Tk's standard fonts, so they must match the labels.
+        # Text boxes and fields use Tk's standard fonts. Setting them here keeps
+        # their text the same size as the labels.
         tkfont.nametofont(name, root=root).configure(family=family, size=-14)
